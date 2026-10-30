@@ -1,3 +1,6 @@
+### 1.1.4 | 2026-10-30
+- gravity-forms-abilities: Document the WordPress.com endpoint mode, and that Dedicated Endpoint is the default mode.
+
 ### 1.1.3 | 2026-10-27
 - gravity-forms-abilities: Document repeater row errors in validation messages, the date part shape for three-input date children, consent rows, the repeater value check on entries-create and entries-update, and that conditional logic is not available on or from repeater children.
 - gravity-forms-abilities: Document that the address country takes the two-letter code, and that a select with no placeholder needs one of its choices.
