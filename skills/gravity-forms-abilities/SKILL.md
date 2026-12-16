@@ -5,7 +5,7 @@ license: GPL-2.0+
 compatibility: Requires a WordPress site with Gravity Forms 3.1+ and the MCP endpoint enabled (GF Settings → MCP)
 metadata:
   author: gravityforms
-  version: "1.1.3"
+  version: "1.1.4"
 ---
 
 # Gravity Forms Abilities — Agent Skill
@@ -53,21 +53,26 @@ If an ability is not available (absent from discovery, or a direct call is permi
 
 The MCP settings page also controls how GF abilities are exposed:
 
-- **Site MCP** (default) — GF abilities are registered on the shared WordPress MCP endpoint (`/wp-json/mcp/mcp-adapter-default-server`). They appear alongside abilities from other plugins and are accessed through the default server's meta-tools (`mcp-adapter-discover-abilities`, `mcp-adapter-execute-ability`, `mcp-adapter-get-ability-info`).
-- **Dedicated Endpoint** — GF registers its own MCP server at `/wp-json/mcp/gravityforms`. Each ability becomes a direct MCP tool (e.g., `gravityforms-forms-get` instead of going through `execute-ability`). GF abilities are hidden from the default server.
+- **Dedicated Endpoint** (default) — GF registers its own MCP server at `/wp-json/mcp/gravityforms`. Each ability becomes a direct MCP tool (e.g., `gravityforms-forms-get` instead of going through `execute-ability`). GF abilities are hidden from the default server.
+- **Site MCP** — GF abilities are registered on the shared WordPress MCP endpoint (`/wp-json/mcp/mcp-adapter-default-server`). They appear alongside abilities from other plugins and are accessed through the default server's meta-tools (`mcp-adapter-discover-abilities`, `mcp-adapter-execute-ability`, `mcp-adapter-get-ability-info`).
+- **WordPress.com** — shown only when the Jetpack plugin (16.4 or later) is active and the site is connected to WordPress.com. The client connects to the WordPress.com MCP server (`https://public-api.wordpress.com/wpcom/v2/mcp/v1`), which runs abilities on the site as the connected WordPress user. GF adds no local MCP server in this mode. The site admin turns on the GF tools in the Jetpack MCP settings (self-hosted sites) or in the site's MCP settings on WordPress.com.
 
-**When using dedicated endpoint mode:**
+**When using dedicated endpoint mode (default):**
 - Tool names use hyphen format: `gravityforms-forms-get`, `gravityforms-entries-search`, etc. (the `/` in ability names is converted to `-`)
 - Each tool has its own full JSON Schema — no need to call `mcp-adapter-get-ability-info` first
 - The MCP client must be configured to connect to the GF server endpoint separately
 - Both servers can coexist — the default server serves other plugins' abilities while GF serves its own
 
-**When using site MCP mode (default):**
+**When using site MCP mode:**
 - All abilities accessed through the shared endpoint's `mcp-adapter-execute-ability` meta-tool
 - Tool name passed as a parameter: `mcp-adapter-execute-ability` with `{"ability": "gravityforms/forms-get", ...}`
 - This is the simpler setup — one MCP connection covers all plugins
 
-The agent does not need to know which mode is active — the MCP client handles routing. The same abilities are available in both modes; only the transport differs.
+**When using WordPress.com mode:**
+- One WordPress.com connection can reach several sites — call `system-info` to confirm which site you are on before you write.
+- A GF tool is reachable only when it is enabled in GF Settings → MCP AND turned on in the Jetpack or WordPress.com MCP settings. If a tool is missing, tell the user to check both places.
+
+The agent does not need to know which mode is active — the MCP client handles routing. The same abilities are available in every mode; only the transport differs.
 
 ## Critical Workflows
 
